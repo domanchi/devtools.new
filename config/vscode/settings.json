@@ -1,0 +1,116 @@
+// Place your settings in this file to overwrite the default settings
+{
+    //
+    //  File-specific configurations
+    //
+
+    "files.eol": "\n",
+    "files.exclude": {
+        ".sass-cache/**": true,
+        "node_modules/**": true,
+        "venv/**": true,
+        "**/*.swp": true,
+        "**/*.pyc": true,
+        "**/.DS_Store": true,
+        "**/.git": true,
+        "**/__pycache__/**": true,
+        "**/.classpath": true,
+        "**/.project": true,
+        "**/.settings": true,
+        "**/.factorypath": true
+    },
+
+    "editor.rulers": [100],
+    "explorer.confirmDelete": false,
+    
+    "workbench.colorTheme": "Default Dark+",
+    "workbench.colorCustomizations": {
+        //  Make the default colors more translucent, for improved visibility.
+        "diffEditor.insertedTextBackground": "#37412150",
+        "diffEditor.removedTextBackground": "#4B181840"
+    },
+
+    "workbench.editorAssociations": {
+        "*.ipynb": "jupyter-notebook"
+    },
+
+    //
+    //  Console configuration
+    //
+
+    "terminal.integrated.shell.windows": "C:\\Windows\\System32\\bash.exe",
+    "terminal.integrated.shell.osx": "bash",
+    "terminal.integrated.defaultProfile.linux": "bash",
+
+    //
+    //  Language specific configurations
+    //
+
+    "[markdown]": {
+        "editor.rulers": [100],
+        "editor.wordWrap": "wordWrapColumn",
+        "editor.quickSuggestions": {}
+    },
+
+    //  PHP
+    //  Makes the red squiggly lines come up onType, rather than onSave.
+    "php.validate.enable": true,
+    "php.validate.run": "onType",
+
+    //  Frontend development
+    "[html]": {
+        "editor.tabSize": 2
+    },
+    "[javascriptreact]": {
+        "editor.tabSize": 2
+    },
+    "[typescript]": {
+        "editor.tabSize": 2
+    },
+    "[typescriptreact]": {
+        "editor.tabSize": 2
+    },
+
+    //  Ruby
+    "[ruby]": {
+        "editor.tabSize": 2
+    },
+    "ruby.useBundler": true,            //  run non-lint commands with `bundle exec`
+    "ruby.useLanguageServer": true,     //  use internal language server
+    "ruby.lint": {
+        "rubocop": {
+            "useBundler": true
+        }
+    },
+
+    //
+    //  Copilot
+    //
+
+    "github.copilot.enable": {
+        "*": false,
+        "plaintext": false,
+        "markdown": false,
+        "scminput": false
+    },
+    "github.copilot.nextEditSuggestions.enabled": true,
+    "chat.viewSessions.orientation": "stacked",
+
+    //
+    //  Macros.
+    //  Requires `multi-command` extension to work.
+    //
+    
+    "multiCommand.commands": [
+        //  NOTE: This defines the `command` as a sequence of buttons to press.
+        //  This is connected to a keyboard shortcut that references the `command`,
+        //  located in `keybindings.json`.
+        {
+            "command": "multiCommand.deleteToLineStartPreserveIndent",
+            "sequence": [
+                "cursorHomeSelect",
+                "deleteRight"
+            ]
+        }
+    ]
+}

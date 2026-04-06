@@ -1,0 +1,200 @@
+// Place your key bindings in this file to overwrite the defaults.
+// For more details, see https://code.visualstudio.com/api/references/when-clause-contexts
+
+[
+    //
+    //  Navigation
+    //
+
+    //  Moving between editors
+    {
+        "key": "shift+ctrl+[",
+        "command": "workbench.action.previousEditor",
+        "when": "isLinux"
+    },
+    {
+        "key": "shift+ctrl+]",
+        "command": "workbench.action.nextEditor",
+        "when": "isLinux"
+    },
+    {
+        "key": "shift+cmd+[",
+        "command": "workbench.action.previousEditor",
+        "when": "isMac"
+    },
+    {
+        "key": "shift+cmd+]",
+        "command": "workbench.action.nextEditor",
+        "when": "isMac"
+    },
+
+    //  Folding
+    {
+        "key": "ctrl+[",
+        "command": "editor.fold",
+        "when": "isLinux && editorTextFocus"
+    },
+    {
+        "key": "ctrl+]",
+        "command": "editor.unfold",
+        "when": "isLinux && editorTextFocus"
+    },
+    {
+        "key": "cmd+[",
+        "command": "editor.fold",
+        "when": "isMac && editorTextFocus"
+    },
+    {
+        "key": "cmd+]",
+        "command": "editor.unfold",
+        "when": "isMac && editorTextFocus"
+    },
+
+    //  Jump to line
+    {
+        "key": "alt+g",
+        "command": "workbench.action.gotoLine",
+        "when": "isLinux && editorTextFocus"
+    },
+    {
+        "key": "ctrl+g",
+        "command": "workbench.action.gotoLine",
+        "when": "isMac && editorTextFocus"
+    },
+
+    //  Mac-like intra-line flexibility.
+    {
+        "key": "ctrl+left",
+        "command": "cursorHome",
+        "when": "isLinux && editorTextFocus"
+    },
+    {
+        "key": "ctrl+right",
+        "command": "cursorEnd",
+        "when": "isLinux && editorTextFocus"
+    },
+    {
+        "key": "ctrl+backspace",
+        "command": "multiCommand.deleteToLineStartPreserveIndent",
+        "when": "isLinux && editorTextFocus"
+    },
+    {
+        "key": "meta+left",
+        "command": "cursorWordLeft",
+        "when": "isLinux && editorTextFocus"
+    },
+    {
+        "key": "meta+right",
+        "command": "cursorWordRight",
+        "when": "isLinux && editorTextFocus"
+    },
+    {
+        "key": "meta+backspace",
+        "command": "deleteWordLeft",
+        "when": "isLinux && editorTextFocus"
+    },
+
+    //  Mac-like line movements.
+    {
+        "key": "meta+up",
+        "command": "editor.action.moveLinesUpAction",
+        "when": "isLinux && editorTextFocus && !editorReadonly"
+    },
+    {
+        "key": "meta+down",
+        "command": "editor.action.moveLinesDownAction",
+        "when": "isLinux && editorTextFocus && !editorReadonly"
+    },
+
+    //  Open integrated terminal
+    {
+        "key": "cmd+`",
+        "command": "workbench.action.terminal.toggleTerminal",
+        "when": "isMac"
+    },
+
+    //
+    //  Copilot settings
+    //
+
+    //  Open panel
+    {
+        "key": "shift+ctrl+c",
+        "command": "workbench.panel.chat.view.copilot.focus",
+        "when": "isLinux && chatIsEnabled && !terminalFocus && !chatInputHasFocus"
+    },
+    {
+        "key": "shift+cmd+c",
+        "command": "workbench.panel.chat.view.copilot.focus",
+        "when": "isMac && chatIsEnabled && !terminalFocus && !chatInputHasFocus"
+    },
+
+    //  Ask mode
+    {
+        "key": "shift+ctrl+c",
+        "command": "workbench.action.chat.openask",
+        "when": "isLinux && chatIsEnabled && !terminalFocus && chatInputHasFocus"
+    },
+    {
+        "key": "shift+cmd+c",
+        "command": "workbench.action.chat.openask",
+        "when": "isMac && chatIsEnabled && !terminalFocus && chatInputHasFocus"
+    },
+
+    //  Agent mode
+    {
+        "key": "shift+ctrl+i",
+        "command": "workbench.action.chat.openagent",
+        "when": "isLinux && chatIsEnabled && !terminalFocus"
+    },
+    {
+        "key": "shift+cmd+i",
+        "command": "workbench.action.chat.openagent",
+        "when": "isMac && chatIsEnabled && !terminalFocus"
+    },
+
+    //  Plan mode
+    {
+        "key": "ctrl+shift+alt+i",
+        "command": "workbench.action.chat.openPlan",
+        "when": "isLinux && chatIsEnabled && !terminalFocus"
+    },
+    {
+        "key": "cmd+shift+alt+i",
+        "command": "workbench.action.chat.openPlan",
+        "when": "isMac && chatIsEnabled && !terminalFocus"
+    },
+
+    //  Clear chat and start new session
+    {
+        "key": "alt+l",
+        "command": "workbench.action.chat.newChat",
+        "when": "isLinux && chatInputHasFocus"
+    },
+    {
+        "key": "ctrl+l",
+        "command": "workbench.action.chat.newChat",
+        "when": "isMac && chatInputHasFocus"
+    },
+
+    //
+    //  Experimental
+    //
+
+    //  Disable markdown bold, in preference of explorer view.
+    {
+        "key": "ctrl+b",
+        "command": "-markdown.extension.editing.toggleBold",
+        "when": "editorTextFocus && !editorReadonly && editorLangId == 'markdown'"
+    },
+    {
+        "key": "shift+alt+f",
+        "command": "-editor.action.formatDocument.none",
+        "when": "editorTextFocus && !editorHasDocumentFormattingProvider && !editorReadonly"
+    },
+    {
+        "key": "shift+alt+f",
+        "command": "editor.action.reindentlines",
+        "when": "editorTextFocus && !editorHasDocumentFormattingProvider && !editorReadonly"
+    }
+]
