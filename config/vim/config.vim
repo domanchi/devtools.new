@@ -3,7 +3,9 @@ syntax on
 set colorcolumn=80
 highlight Folded ctermbg=Black
 
-colorscheme gruvbox
+" silent is necessary to swallow the error if the colorscheme has not yet
+" been installed yet.
+silent! colorscheme gruvbox
 set background=dark
 
 " fallback color, if gruvbox doesn't work.

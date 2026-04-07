@@ -29,4 +29,19 @@ mkdir --parents "$NVIM_CONFIG_DIR"
 ln --symbolic --force "$DEVTOOLS_NVIM_DIR/init.vim" "$NVIM_CONFIG_DIR/init.vim"
 echo "Linked ~/.config/nvim/init.vim -> devtools/config/nvim/init.vim"
 
+# Install vim-plug if not already present
+PLUG_PATH="$HOME_DIR/.local/share/nvim/site/autoload/plug.vim"
+if [ ! -f "$PLUG_PATH" ]; then
+    echo "Installing vim-plug..."
+    curl --fail --location --silent --show-error --create-dirs \
+        --output "$PLUG_PATH" \
+        https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+    echo "vim-plug installed"
+fi
+
+# Install all plugins non-interactively
+echo "Installing nvim plugins (this may take a moment)..."
+nvim --headless +PlugInstall +qall
+echo "Nvim plugins installed"
+
 echo "Nvim configuration complete!"
