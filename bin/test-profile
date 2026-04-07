@@ -65,7 +65,7 @@ docker build --tag "$IMAGE_NAME" "$REPO_ROOT"
 
 DOCKER_ARGS=(
     --rm
-    --volume "$REPO_ROOT:/home/devtools/devtools"
+    --volume "$REPO_ROOT:/home/devtools/devtools:ro"
 )
 
 # Build the command to run inside the container.

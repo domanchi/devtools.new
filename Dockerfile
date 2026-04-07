@@ -3,7 +3,10 @@ FROM ubuntu:24.04
 RUN apt-get update --quiet \
     && apt-get install --yes \
         bash \
+        curl \
         git \
+        gpg \
+        software-properties-common \
         sudo \
         whiptail \
     && rm --recursive --force /var/lib/apt/lists/*
