@@ -1,0 +1,5 @@
+# Syntax highlighting theme
+--theme="Monokai Extended"
+
+# Show line numbers, git change markers, and the filename header
+--style="numbers,changes,header"

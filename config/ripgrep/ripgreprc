@@ -1,0 +1,19 @@
+# Enable smart-case search (case-insensitive unless pattern contains uppercase)
+--smart-case
+
+# Search hidden files and directories
+--hidden
+
+# Follow symbolic links
+--follow
+
+# Directories to exclude
+--glob=!.git/*
+--glob=!node_modules/*
+--glob=!.venv/*
+--glob=!venv/*
+--glob=!.tox/*
+--glob=!.idea/*
+
+# File types to exclude
+--glob=!*.pyc
