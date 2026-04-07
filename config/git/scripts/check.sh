@@ -11,8 +11,12 @@ interactive_diff() {
             file_status="deleted"
             git diff HEAD -- "$file"
         elif ! git diff --cached --quiet -- "$file" 2>/dev/null; then
-            file_status="staged"
-            git diff --cached "$file"
+            # Check for unstaged changes on top of staged; if none, skip silently.
+            if git diff --quiet "$file"; then
+                return
+            fi
+            file_status="modified"
+            git diff "$file"
         else
             # Check for unstaged changes; if none, skip silently.
             if git diff --quiet "$file"; then
@@ -34,7 +38,6 @@ interactive_diff() {
     # Build prompt based on file status.
     local prompt
     case "$file_status" in
-        staged)    prompt="\n[$file] staged — Update? [Y]es, [N]o, [R]evert (unstage): ";;
         modified)  prompt="\n[$file] modified — Add? [Y]es, [N]o, [R]evert (discard changes): ";;
         deleted)   prompt="\n[$file] deleted — Add? [Y]es, [N]o, [R]evert (restore): ";;
         untracked) prompt="\n[$file] untracked — Add? [Y]es, [N]o: ";;
@@ -50,7 +53,6 @@ interactive_diff() {
             [Nn]) break;;
             [Rr])
                 case "$file_status" in
-                    staged)           git restore --staged "$file"; break;;
                     modified|deleted) git checkout -- "$file"; break;;
                     untracked)        echo "Unknown action.";;
                 esac
@@ -82,15 +84,21 @@ if [[ ${#args[@]} -gt 0 ]]; then
     files=("${args[@]}")
 else
     # No arguments: follow staged→tracked precedence for the entire repository.
-    #   1. Staged files, if any are present.
+    #   1. Staged files that also have unstaged changes, if any are present.
     #   2. Otherwise, tracked modified files.
     #   3. With --all, also include untracked files.
     #
     # NOTE: This intentionally differs from `git check .` -- no-args reflects what is
     # about to be committed, while an explicit directory reflects what has changed.
 
-    # Always start with staged files.
-    mapfile -t files < <(git diff --cached --name-only --relative --diff-filter=AMD)
+    # Start with staged files that also have unstaged changes.
+    mapfile -t staged_files < <(git diff --cached --name-only --relative --diff-filter=AMD)
+    files=()
+    for f in "${staged_files[@]}"; do
+        if ! git diff --quiet -- "$f" 2>/dev/null; then
+            files+=("$f")
+        fi
+    done
 
     # Build list of additional commands based on state and flags.
     extra_cmds=()
