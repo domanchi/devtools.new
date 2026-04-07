@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(CDPATH='' cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(CDPATH='' cd "$SCRIPT_DIR/.." && pwd)"
+IMAGE_NAME="devtools-test"
+
+function usage() {
+    echo "Usage: $(basename "$0") [-i|--interactive] <profileName> [testScript]"
+    echo ""
+    echo "Builds a Docker image, runs setup.sh --profile <profileName> inside it,"
+    echo "and optionally runs a test script afterwards."
+    echo "The repo is bind-mounted so local changes are reflected immediately."
+    echo ""
+    echo "Arguments:"
+    echo "  profileName         Profile to install (e.g. minimal, development)"
+    echo "  testScript          Path to a test script (relative to repo root) to run"
+    echo "                      after setup. Its exit code is propagated to the caller."
+    echo ""
+    echo "Options:"
+    echo "  -i, --interactive   Drop into a bash shell inside the container after setup"
+    echo "                      (and after the test script, if one is provided)"
+    exit 1
+}
+
+INTERACTIVE=false
+PROFILE=""
+TEST_SCRIPT=""
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -i|--interactive)
+            INTERACTIVE=true
+            shift
+            ;;
+        -*)
+            echo "Unknown option: $1" >&2
+            usage
+            ;;
+        *)
+            if [[ -z "$PROFILE" ]]; then
+                PROFILE="$1"
+            elif [[ -z "$TEST_SCRIPT" ]]; then
+                TEST_SCRIPT="$1"
+            else
+                echo "Unexpected argument: $1" >&2
+                usage
+            fi
+            shift
+            ;;
+    esac
+done
+
+if [[ -z "$PROFILE" ]]; then
+    usage
+fi
+
+if [[ -n "$TEST_SCRIPT" ]] && [[ ! -f "$REPO_ROOT/$TEST_SCRIPT" ]]; then
+    echo "Error: test script not found: $TEST_SCRIPT" >&2
+    exit 1
+fi
+
+echo "Building Docker image '$IMAGE_NAME'..."
+docker build --tag "$IMAGE_NAME" "$REPO_ROOT"
+
+DOCKER_ARGS=(
+    --rm
+    --volume "$REPO_ROOT:/home/devtools/devtools"
+)
+
+# Build the command to run inside the container.
+CONTAINER_CMD="bash setup.sh --profile '$PROFILE'"
+if [[ -n "$TEST_SCRIPT" ]]; then
+    CONTAINER_CMD+=" && bash '$TEST_SCRIPT'"
+fi
+if [[ "$INTERACTIVE" == true ]]; then
+    CONTAINER_CMD+=" ; exec bash"
+fi
+
+echo "Running profile '$PROFILE' in Docker..."
+if [[ "$INTERACTIVE" == true ]]; then
+    DOCKER_ARGS+=(--interactive --tty)
+fi
+docker run "${DOCKER_ARGS[@]}" "$IMAGE_NAME" bash -c "$CONTAINER_CMD"

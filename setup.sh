@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(CDPATH='' cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="$SCRIPT_DIR/config"
 TOOLS_CONF="$SCRIPT_DIR/tools.conf"
 
@@ -14,24 +14,10 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
-# Check if whiptail is installed
-if ! command -v whiptail &> /dev/null; then
-    echo -e "${RED}Error: whiptail is not installed${NC}"
-    echo "Please install it with: sudo apt-get install whiptail"
-    exit 1
-fi
 
-# Check for sudo access (verify we can run sudo commands)
-echo "Checking sudo access..."
-if ! sudo -n true 2>/dev/null; then
-    echo -e "${YELLOW}This script may need sudo access to install packages.${NC}"
-    echo "Please enter your password if prompted during installation."
-    # Prompt for sudo password upfront
-    sudo -v || {
-        echo -e "${RED}Error: sudo access required for package installation${NC}"
-        exit 1
-    }
-fi
+#
+# Tool Configuration
+#
 
 # Associative arrays for tools configuration
 declare -A TOOL_PROFILES
@@ -82,21 +68,92 @@ function get_available_profiles() {
 }
 
 #
-# Main chunk.
+# Headless.
 #
 
-function main() {
-    # Load configuration
-    load_tools_config
+function run_headless() {
+    local profile="$1"
 
+    check_sudo
+    load_tools_config
+    bootstrap_config_link
+
+    local tools
+    tools=($(get_tools_for_profile "$profile"))
+
+    if [[ ${#tools[@]} -eq 0 ]]; then
+        echo -e "${RED}Error: no tools found for profile '$profile'${NC}" >&2
+        exit 1
+    fi
+
+    echo "Installing profile '$profile': ${tools[*]}"
+    install_modules_headless "${tools[*]}"
+}
+
+# Headless version of install_modules; uses plain echo for progress instead of
+# whiptail, and logs to /tmp/devtools-install.log.
+function install_modules_headless() {
+    local modules=$1
+    local total
+    total=$(echo "$modules" | wc --words)
+    local current=0
+    local log_file="/tmp/devtools-install.log"
+
+    for module in $modules; do
+        current=$((current + 1))
+        echo "[$current/$total] Installing/Configuring: $module"
+
+        if [ -d "$CONFIG_DIR/$module" ]; then
+            if [ -f "$CONFIG_DIR/$module/install.sh" ]; then
+                bash "$CONFIG_DIR/$module/install.sh" 2>&1 | tee --append "$log_file"
+            else
+                echo -e "${YELLOW}No install script for $module, skipping...${NC}"
+            fi
+        else
+            echo -e "${YELLOW}No config directory for $module, skipping...${NC}"
+        fi
+    done
+
+    echo -e "${GREEN}Installation complete. Log: $log_file${NC}"
+}
+
+function check_sudo() {
+    echo "Checking sudo access..."
+    if ! sudo -n true 2>/dev/null; then
+        echo -e "${YELLOW}This script may need sudo access to install packages.${NC}"
+        echo "Please enter your password if prompted during installation."
+        sudo -v || {
+            echo -e "${RED}Error: sudo access required for package installation${NC}"
+            exit 1
+        }
+    fi
+}
+
+function bootstrap_config_link() {
     # Ensure ~/.config/devtools points to this repo so install scripts can
     # reference config files via a stable, source-controlled path.
     local devtools_link="$HOME/.config/devtools"
     if [ ! -L "$devtools_link" ] || [ "$(readlink "$devtools_link")" != "$SCRIPT_DIR" ]; then
         mkdir --parents "$HOME/.config"
-        ln -sfn "$SCRIPT_DIR" "$devtools_link"
+        ln --symbolic --force --no-dereference "$SCRIPT_DIR" "$devtools_link"
         echo "Linked ~/.config/devtools -> $SCRIPT_DIR"
     fi
+}
+
+#
+# Interactive.
+#
+
+function main() {
+    if ! command -v whiptail &> /dev/null; then
+        echo -e "${RED}Error: whiptail is not installed${NC}"
+        echo "Please install it with: sudo apt-get install whiptail"
+        exit 1
+    fi
+
+    check_sudo
+    load_tools_config
+    bootstrap_config_link
 
     while true; do
         choice=$(show_main_menu)
@@ -259,5 +316,24 @@ function install_modules() {
 
 # Run main if executed directly
 if [ "${BASH_SOURCE[0]}" = "${0}" ]; then
-    main
+    PROFILE=""
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --profile)
+                PROFILE="$2"
+                shift 2
+                ;;
+            *)
+                echo "Unknown argument: $1" >&2
+                exit 1
+                ;;
+        esac
+    done
+
+    if [[ -n "$PROFILE" ]]; then
+        run_headless "$PROFILE"
+    else
+        main
+    fi
 fi
