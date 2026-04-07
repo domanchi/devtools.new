@@ -1,0 +1,6 @@
+[alias]
+    check = "!~/.config/devtools/git/scripts/check.sh"
+
+[format]
+    pretty = "oneline"
+
