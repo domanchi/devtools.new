@@ -14,3 +14,7 @@
 
 [log]
     decorate = true
+
+[fetch]
+    prune = true
+
