@@ -31,7 +31,7 @@ Each of these entries will correspond to a `config/$tool` directory, and the `co
 ## Usage
 
 ### Quick Setup
-Installs all tools marked with `default:true` in `tools.conf`.
+Installs all tools marked with `minimal` in `tools.conf`.
 
 ### Profile Setup
 Choose from predefined profiles (e.g., "development", "minimal"). The system will install all tools tagged with that profile.
@@ -47,7 +47,7 @@ Each tool should have an `install.sh` script in its config directory:
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(CDPATH='' cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOME_DIR="${HOME}"
 
 echo "Installing <tool> configuration..."
